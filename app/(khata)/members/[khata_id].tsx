@@ -13,7 +13,7 @@ import { supabase } from '@/lib/supabase'
 import Header from '@/components/Header'
 
 const AllMembers = () => {
-    const { khata_id } = useLocalSearchParams()
+    const { khata_id } = useLocalSearchParams<{ khata_id?: string }>()
     const khataMembersState = useSelector((state: RootState) => state.khata_members.khata_members)
 
     const members = khataMembersState.find(k => k.khata_id === khata_id)?.members || []
@@ -23,6 +23,8 @@ const AllMembers = () => {
     const router = useRouter()
     const dispatch = useDispatch<AppDispatch>()
     const fetchInvitedMembers = async () => {
+        if (!khata_id) return;
+
         const { data, error } = await supabase
             .from('invites')
             .select('status, users:invited_to_id(id, full_name, avatar,expo_push_token)')

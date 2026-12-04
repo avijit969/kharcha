@@ -202,7 +202,7 @@ const InviteMember = () => {
                                 <ThemedText style={{ textAlign: 'center', marginTop: 20 }}>
                                     No users found
                                 </ThemedText>
-                            ) : null
+                            ) : undefined
                         }
                     />
                 )}

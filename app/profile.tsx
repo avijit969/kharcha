@@ -15,8 +15,7 @@ import { ThemedText } from '@/components/ThemedText'
 import Button from '@/components/Button'
 import { supabase } from '@/lib/supabase'
 import * as ImagePicker from 'expo-image-picker'
-import * as FileSystem from 'expo-file-system'
-import { decode } from 'base64-arraybuffer'
+import { File } from 'expo-file-system'
 import { useRouter } from 'expo-router'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
@@ -61,7 +60,16 @@ const Profile = () => {
 
             if (error) throw error
             ToastAndroid.show('Profile updated', ToastAndroid.SHORT)
-            dispatch(updateUser(data[0]))
+            const updatedUser = data[0]
+            if (updatedUser) {
+                dispatch(updateUser({
+                    id: updatedUser.id,
+                    email: updatedUser.email ?? '',
+                    avatar: updatedUser.avatar ?? '',
+                    username: updatedUser.username ?? '',
+                    full_name: updatedUser.full_name ?? '',
+                }))
+            }
         } catch (error: any) {
             ToastAndroid.show(error.message, ToastAndroid.SHORT)
         } finally {
@@ -75,25 +83,22 @@ const Profile = () => {
             quality: 1,
             allowsEditing: true,
             aspect: [1, 1],
-            base64: true,
         })
 
         if (!result.canceled && result.assets?.[0]) {
             const img = result.assets[0]
-            const extension = img.uri.split('.').pop() || 'jpg'
+            const extension = (img.file?.name ?? img.uri).match(/\.([a-z0-9]+)$/i)?.[1] ?? 'jpg'
             const filePath = `avatar/${Date.now()}.${extension}`
-            const contentType = `image/${extension}`
+            const contentType = img.mimeType || `image/${extension === 'jpg' ? 'jpeg' : extension}`
 
             try {
                 setUploading(true)
 
-                const base64 = await FileSystem.readAsStringAsync(img.uri, {
-                    encoding: FileSystem.EncodingType.Base64,
-                })
+                const image = img.file ?? new File(img.uri)
 
                 const { data, error: uploadError } = await supabase.storage
                     .from('users')
-                    .upload(filePath, decode(base64), {
+                    .upload(filePath, await image.arrayBuffer(), {
                         contentType,
                         upsert: true,
                     })

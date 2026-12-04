@@ -7,10 +7,10 @@ import { hp, wp } from '@/helpers/common';
 import { supabase } from '@/lib/supabase';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 const Piechart = () => {
-    const [pieData, setPieData] = useState([]);
+    const [pieData, setPieData] = useState<{ value: number; color: string; name: string }[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const themeColor = useColorScheme();
     const authUser = useSelector((state: RootState) => state.user.user);
@@ -25,7 +25,7 @@ const Piechart = () => {
             console.error('Error fetching data:', error);
         } else if (data) {
             const colors = ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff', '#f67019'];
-            const transformed = data.map((item: any, index: number) => ({
+            const transformed = data.map((item, index) => ({
                 value: Number(item.total_amount.toFixed(2)),
                 color: colors[index % colors.length],
                 name: item.khata_name
@@ -46,7 +46,7 @@ const Piechart = () => {
                     The Total kharcha Amount Of Each Khata
                 </ThemedText>
                 <TouchableOpacity onPress={fetchData} disabled={isLoading}>
-                    <Icon
+                    <Ionicons
                         name="refresh"
                         size={24}
                         color={isLoading ? 'gray' : themeColor === 'dark' ? 'white' : 'black'}
@@ -73,7 +73,7 @@ const Piechart = () => {
                         labelsPosition="outward"
                     />
                     <View style={styles.legendContainer}>
-                        {pieData.map((item: any, index: number) => (
+                        {pieData.map((item, index) => (
                             <View key={index} style={styles.legendItem}>
                                 <View style={[styles.colorBox, { backgroundColor: item.color }]} />
                                 <ThemedView style={{ flexDirection: "column" }}>

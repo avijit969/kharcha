@@ -52,7 +52,7 @@ const KharchaDashboard = () => {
                     xAxisLabelTextStyle={{ color: text }}
                     yAxisTextStyle={{ color: text }}
                     showValuesAsTopLabel
-                    topLabelContainerStyle={[{ width: 100, height: 30, marginTop: 10 }, { textColor: text }]}
+                    topLabelContainerStyle={{ width: 100, height: 30, marginTop: 10 }}
                     topLabelTextStyle={{ color: text }}
                 />
 

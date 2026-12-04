@@ -56,7 +56,7 @@ const KhataDashboard = () => {
             // --- Process Data ---
 
             // A. Total Spent
-            const total = kharchaData.reduce((sum, item) => sum + item.amount, 0);
+            const total = kharchaData.reduce((sum, item) => sum + (item.amount ?? 0), 0);
             setTotalSpent(total);
 
             // B. Monthly Spent (Current Month)
@@ -64,17 +64,18 @@ const KhataDashboard = () => {
             const currentYear = new Date().getFullYear();
             const monthly = kharchaData
                 .filter(item => {
+                    if (!item.created_at) return false;
                     const d = new Date(item.created_at);
                     return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
                 })
-                .reduce((sum, item) => sum + item.amount, 0);
+                .reduce((sum, item) => sum + (item.amount ?? 0), 0);
             setMonthlySpent(monthly);
 
             // C. Category Breakdown (Pie Chart)
             const categoryMap: { [key: string]: number } = {};
             kharchaData.forEach(item => {
                 const cat = item.type || 'others';
-                categoryMap[cat] = (categoryMap[cat] || 0) + item.amount;
+                categoryMap[cat] = (categoryMap[cat] || 0) + (item.amount ?? 0);
             });
 
             const CATEGORY_COLORS: { [key: string]: string } = {
@@ -92,7 +93,7 @@ const KhataDashboard = () => {
             const pieChartData = Object.keys(categoryMap).map(cat => ({
                 value: categoryMap[cat],
                 color: CATEGORY_COLORS[cat] || '#ccc',
-                text: `${Math.round((categoryMap[cat] / total) * 100)}%`,
+                text: `${total ? Math.round((categoryMap[cat] / total) * 100) : 0}%`,
                 label: cat.charAt(0).toUpperCase() + cat.slice(1)
             })).sort((a, b) => b.value - a.value).slice(0, 5);
             setCategoryData(pieChartData);
@@ -110,10 +111,10 @@ const KhataDashboard = () => {
             }
 
             kharchaData.forEach(item => {
-                const itemDateStr = item.created_at.split('T')[0];
+                const itemDateStr = item.created_at?.split('T')[0];
                 const found = sevenDaysMetrics.find(m => m.dateStr === itemDateStr);
                 if (found) {
-                    found.value += item.amount;
+                    found.value += item.amount ?? 0;
                 }
             });
 
@@ -204,7 +205,7 @@ const KhataDashboard = () => {
                                 isAnimated
                                 height={150}
                                 width={width - 80} // Approx padding adjustment
-                                labelTextStyle={{ color: isDark ? '#aaa' : '#666', fontSize: 10 }}
+                                xAxisLabelTextStyle={{ color: isDark ? '#aaa' : '#666', fontSize: 10 }}
                             />
                         </View>
                     </ThemedView>

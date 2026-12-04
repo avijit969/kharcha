@@ -8,8 +8,7 @@ import InputField from '@/components/InputField';
 import { supabase } from '@/lib/supabase';
 import Button from '@/components/Button';
 import { Ionicons } from '@expo/vector-icons';
-import * as FileSystem from 'expo-file-system/legacy';
-import { decode } from 'base64-arraybuffer';
+import { File } from 'expo-file-system';
 import { useDispatch } from 'react-redux';
 import { addKhata } from '@/features/khata/khataSlice';
 import Header from '@/components/Header';
@@ -35,19 +34,17 @@ const Khata = () => {
 
         if (!result.canceled) {
             const img = result.assets[0];
-            const extension = img.uri.split('.').pop() || 'jpg';
+            const extension = (img.file?.name ?? img.uri).match(/\.([a-z0-9]+)$/i)?.[1] ?? 'jpg';
             const filePath = `${Date.now()}.${extension}`;
-            const contentType = `image/${extension}`;
+            const contentType = img.mimeType || `image/${extension === 'jpg' ? 'jpeg' : extension}`;
 
             try {
                 setUploadingImage(true);
-                const base64 = await FileSystem.readAsStringAsync(img.uri, {
-                    encoding: "base64",
-                });
+                const image = img.file ?? new File(img.uri);
 
                 const { data, error } = await supabase.storage
                     .from('kharcha')
-                    .upload(`khata_cover_image/${filePath}`, decode(base64), {
+                    .upload(`khata_cover_image/${filePath}`, await image.arrayBuffer(), {
                         contentType,
                     });
 

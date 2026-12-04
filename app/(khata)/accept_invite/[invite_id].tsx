@@ -1,8 +1,8 @@
-import { StyleSheet, ToastAndroid } from 'react-native'
+import { ToastAndroid } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router';
 import { supabase } from '@/lib/supabase';
-import { KhataData } from '@/app/(tabs)/home';
+import type { Tables } from '@/database.types';
 import { ThemedView } from '@/components/ThemedView';
 import { ThemedText } from '@/components/ThemedText';
 import { useDispatch, useSelector } from 'react-redux';
@@ -10,32 +10,23 @@ import { AppDispatch, RootState } from '@/store/store';
 import Button from '@/components/Button';
 import { addKhata } from '@/features/khata/khataSlice';
 
-type Invite = {
-    id: string;
-    invited_to_id: string;
-    khata_id: string;
-    invited_by_id: string;
-    status: string;
-    created_at?: string;
-    updated_at?: string;
-    users: {
-        full_name: string;
-        avatar?: string;
-    }
-    khata: KhataData
-}
+type Invite = Pick<Tables<'invites'>, 'id' | 'invited_to_id' | 'khata_id' | 'status'> & {
+    khata: Pick<Tables<'khata'>, 'name'> | null;
+};
 
 const AcceptInvite = () => {
-    const { invite_id } = useLocalSearchParams();
+    const { invite_id } = useLocalSearchParams<{ invite_id?: string }>();
     const authUser = useSelector((state: RootState) => state.user.user);
     const [inviteDetails, setInviteDetails] = useState<Invite | null>(null);
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch<AppDispatch>();
     useEffect(() => {
+        if (!invite_id) return;
+
         const getInviteDetails = async () => {
             const { data, error } = await supabase
                 .from('invites')
-                .select('*, khata:khata_id(name), users:invited_to_id(full_name, avatar)')
+                .select('id, invited_to_id, khata_id, status, khata(name)')
                 .eq('id', invite_id)
                 .single();
 
@@ -44,18 +35,15 @@ const AcceptInvite = () => {
                 return;
             }
 
-            setInviteDetails({
-                ...data,
-                users: Array.isArray(data.users) ? data.users[0] : data.users,
-                khata: Array.isArray(data.khata) ? data.khata[0] : data.khata,
-            });
+            setInviteDetails(data);
         };
 
         getInviteDetails();
     }, [invite_id]);
 
     const handleAcceptInvite = async () => {
-        if (!inviteDetails || !authUser) return;
+        if (!inviteDetails?.invited_to_id || !inviteDetails.khata_id || !authUser) return;
+        const { khata_id: khataId } = inviteDetails;
 
         setLoading(true);
 
@@ -76,7 +64,7 @@ const AcceptInvite = () => {
             .from('members')
             .insert({
                 user_id: inviteDetails.invited_to_id,
-                khata_id: inviteDetails.khata_id,
+                khata_id: khataId,
                 role: 'user'
             });
 
@@ -90,7 +78,7 @@ const AcceptInvite = () => {
             const { data, error } = await supabase
                 .from('khata')
                 .select('*, users(full_name, avatar)')
-                .eq('id', inviteDetails.khata_id)
+                .eq('id', khataId)
                 .single();
             if (error) {
                 ToastAndroid.show(error.message, ToastAndroid.SHORT);
@@ -104,12 +92,12 @@ const AcceptInvite = () => {
         setLoading(false);
     };
 
-    if (!inviteDetails) return null;
+    if (!inviteDetails?.khata) return null;
 
     return (
         <ThemedView style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
             <ThemedText style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 20 }}>
-                Hey {authUser?.full_name}, you have been invited to join "{inviteDetails.khata.name}"
+                Hey {authUser?.full_name}, you have been invited to join &quot;{inviteDetails.khata.name}&quot;
             </ThemedText>
 
             {inviteDetails.status === 'pending' ? (
@@ -127,5 +115,3 @@ const AcceptInvite = () => {
 };
 
 export default AcceptInvite;
-
-const styles = StyleSheet.create({});

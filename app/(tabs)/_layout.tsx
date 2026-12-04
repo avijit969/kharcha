@@ -5,7 +5,6 @@ import { HapticTab } from '@/components/HapticTab';
 import TabBarBackground from '@/components/ui/TabBarBackground';
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { wp } from '@/helpers/common';
 import { theme } from '@/constants/theme';
 import { useDispatch, useSelector } from 'react-redux';
@@ -18,6 +17,7 @@ import { Feather } from '@expo/vector-icons';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const activeTintColor = Colors[colorScheme ?? 'light'].tint;
   const dispatch = useDispatch();
   // load the notification
   const authUser = useSelector((state: RootState) => state.user.user)
@@ -49,7 +49,7 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: activeTintColor,
         headerShown: false,
         tabBarButton: HapticTab,
         tabBarBackground: TabBarBackground,
@@ -73,14 +73,14 @@ export default function TabLayout() {
         name="home"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color }) => <Feather name='home' size={28} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name='home' size={28} color={typeof color === 'string' ? color : activeTintColor} />,
         }}
       />
       <Tabs.Screen
         name="dashboard"
         options={{
           title: 'Dashboard',
-          tabBarIcon: ({ color }) => <Feather name='bar-chart' size={28} color={color} />,
+          tabBarIcon: ({ color }) => <Feather name='bar-chart' size={28} color={typeof color === 'string' ? color : activeTintColor} />,
         }}
       />
       <Tabs.Screen
@@ -89,7 +89,7 @@ export default function TabLayout() {
           title: 'Notification',
           tabBarIcon: ({ color }) => (
             <View style={{ width: 30, height: 30, justifyContent: 'center', alignItems: 'center' }}>
-              <Feather size={28} name="bell" color={color} />
+              <Feather size={28} name="bell" color={typeof color === 'string' ? color : activeTintColor} />
               {noficationCount > 0 && (
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{noficationCount}</Text>

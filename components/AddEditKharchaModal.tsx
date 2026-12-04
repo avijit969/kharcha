@@ -65,7 +65,6 @@ const AddEditKharchaModal: React.FC<AddEditKharchaModalProps> = ({
     // Form State
     const [amount, setAmount] = useState('');
     const [title, setTitle] = useState('');
-    const [description, setDescription] = useState('');
     const [category, setCategory] = useState(CATEGORIES[8].value); // Default 'others'
     const [paymentMode, setPaymentMode] = useState('cash');
     const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
@@ -84,7 +83,6 @@ const AddEditKharchaModal: React.FC<AddEditKharchaModalProps> = ({
                 // Edit Mode
                 setAmount(data.amount.toString());
                 setTitle(data.name);
-                setDescription(data.description || '');
                 setCategory(data.type);
                 setPaymentMode(data.payment_mode);
                 // For now, default to all members selected on Edit, or fetch actuals if needed.
@@ -94,7 +92,6 @@ const AddEditKharchaModal: React.FC<AddEditKharchaModalProps> = ({
                 // Add Mode - Reset
                 setAmount('');
                 setTitle('');
-                setDescription('');
                 setCategory('others');
                 setPaymentMode('cash');
                 setSelectedMembers(members.map(m => m.id));
@@ -122,7 +119,6 @@ const AddEditKharchaModal: React.FC<AddEditKharchaModalProps> = ({
                     .update({
                         name: title,
                         amount: parseFloat(amount),
-                        description: description,
                         type: category,
                         payment_mode: paymentMode,
                     })
@@ -417,7 +413,7 @@ export default AddEditKharchaModal;
 
 const styles = StyleSheet.create({
     backdrop: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         backgroundColor: 'rgba(0,0,0,0.5)',
         zIndex: 1,
     },
