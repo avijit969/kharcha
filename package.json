@@ -56,5 +56,6 @@
     "supabase": "^3.5.0",
     "typescript": "~6.0.0"
   },
-  "private": true
+  "private": true,
+  "packageManager": "bun@1.4.0"
 }
