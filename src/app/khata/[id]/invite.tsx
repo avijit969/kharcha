@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams } from "expo-router";
 import { useMutation } from "convex/react";
@@ -19,6 +19,7 @@ import { useThemeColors } from "@/lib/theme";
 import { useCachedQuery } from "@/lib/use-cached-query";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { showAlert } from "@/lib/alert";
 
 export const ErrorBoundary = KhataErrorBoundary;
 
@@ -61,7 +62,7 @@ export default function InviteScreen() {
       setSent((previous) => new Set(previous).add(user._id));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (caught) {
-      Alert.alert("Couldn't send the invite", friendlyError(caught, "Please try again in a moment."));
+      showAlert("Couldn't send the invite", friendlyError(caught, "Please try again in a moment."));
     } finally {
       setSending(null);
     }

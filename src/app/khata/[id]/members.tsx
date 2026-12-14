@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -20,6 +20,7 @@ import type { Member } from "@/lib/types";
 import { useCachedQuery } from "@/lib/use-cached-query";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { showAlert } from "@/lib/alert";
 
 export const ErrorBoundary = KhataErrorBoundary;
 
@@ -52,7 +53,7 @@ export default function MembersScreen() {
   );
 
   const confirmRemove = (member: Member) => {
-    Alert.alert(
+    showAlert(
       `Remove ${firstName(member.name)}?`,
       "They'll lose access to this khata. Their expenses and splits stay in the hisab.",
       [
@@ -66,7 +67,7 @@ export default function MembersScreen() {
               await removeMember({ khataId, userId: member._id });
               void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             } catch (caught) {
-              Alert.alert("Couldn't remove", friendlyError(caught, "Please try again in a moment."));
+              showAlert("Couldn't remove", friendlyError(caught, "Please try again in a moment."));
             } finally {
               setBusy(null);
             }
@@ -82,7 +83,7 @@ export default function MembersScreen() {
       await cancelInvite({ inviteId });
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch (caught) {
-      Alert.alert("Couldn't cancel the invite", friendlyError(caught, "Please try again in a moment."));
+      showAlert("Couldn't cancel the invite", friendlyError(caught, "Please try again in a moment."));
     } finally {
       setBusy(null);
     }

@@ -1,5 +1,5 @@
 import { Fragment, useRef, useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
@@ -32,6 +32,7 @@ import { useCachedQuery } from "@/lib/use-cached-query";
 import { usePages } from "@/lib/use-pages";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { showAlert } from "@/lib/alert";
 
 export const ErrorBoundary = KhataErrorBoundary;
 
@@ -89,7 +90,7 @@ export default function KhataScreen() {
   const confirmLeave = () => {
     if (!khata) return;
     const alone = khata.members.length === 1;
-    Alert.alert(
+    showAlert(
       "Leave this khata?",
       alone
         ? "You are the only member, so leaving deletes the khata and all its expenses."
@@ -107,7 +108,7 @@ export default function KhataScreen() {
               router.back();
             } catch (caught) {
               setGone(false);
-              Alert.alert("Couldn't leave", friendlyError(caught, "Please try again in a moment."));
+              showAlert("Couldn't leave", friendlyError(caught, "Please try again in a moment."));
             }
           },
         },
@@ -117,7 +118,7 @@ export default function KhataScreen() {
 
   const confirmDelete = () => {
     if (!khata) return;
-    Alert.alert(
+    showAlert(
       `Delete ${khata.name}?`,
       "Every expense and settlement in it is deleted for everyone. This can't be undone.",
       [
@@ -133,7 +134,7 @@ export default function KhataScreen() {
               router.back();
             } catch (caught) {
               setGone(false);
-              Alert.alert("Couldn't delete", friendlyError(caught, "Please try again in a moment."));
+              showAlert("Couldn't delete", friendlyError(caught, "Please try again in a moment."));
             }
           },
         },

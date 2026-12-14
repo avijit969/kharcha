@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
@@ -11,6 +11,7 @@ import { api } from "@convex/_generated/api";
 
 import { KhataCover } from "./khata-cover";
 import { PillButton } from "./pill-button";
+import { showAlert } from "@/lib/alert";
 
 export type PendingInvite = FunctionReturnType<typeof api.invites.mine>[number];
 
@@ -31,7 +32,7 @@ export function InviteCard({ invite, onOpen }: { invite: PendingInvite; onOpen: 
       // The live list drops the invite, and this card with it.
     } catch (caught) {
       setBusy(null);
-      Alert.alert(
+      showAlert(
         accept ? "Couldn't join" : "Couldn't decline",
         friendlyError(caught, "Please try again in a moment.")
       );

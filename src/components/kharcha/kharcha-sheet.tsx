@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useMutation } from "convex/react";
 
@@ -16,6 +16,7 @@ import { friendlyError } from "@/lib/errors";
 import { firstName, money } from "@/lib/format";
 import { useThemeColors } from "@/lib/theme";
 import type { KharchaItem, Member } from "@/lib/types";
+import { showAlert } from "@/lib/alert";
 
 /**
  * Add or edit an expense.
@@ -131,7 +132,7 @@ function KharchaForm({
 
   const confirmDelete = () => {
     if (!editing) return;
-    Alert.alert("Delete this expense?", `“${editing.name}” will be removed for everyone in the khata.`, [
+    showAlert("Delete this expense?", `“${editing.name}” will be removed for everyone in the khata.`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",

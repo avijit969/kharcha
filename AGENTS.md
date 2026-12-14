@@ -115,8 +115,9 @@ sheet.current?.present();   // and .dismiss()
 - Let it size to its content; pass `snapPoints` only for a fixed height.
 - Inside a sheet use `BottomSheetTextInput` (or `<Field inSheet />`), not
   `TextInput`, so the sheet lifts clear of the keyboard.
-- Confirmations ("Delete this expense?") use `Alert.alert` with a
-  destructive button, not a custom modal.
+- Confirmations ("Delete this expense?") use `showAlert` from `@/lib/alert`
+  (Cancel + one destructive button), not a custom modal. Never call
+  `Alert.alert` directly: it does nothing on web.
 
 # Keyboard
 
@@ -135,7 +136,7 @@ root layout.
 # Feedback
 
 No `ToastAndroid` (Android-only) and no `console.log`. Show errors with
-`ErrorBanner` in forms/sheets or `Alert.alert` for one-off failures; success
+`ErrorBanner` in forms/sheets or `showAlert` for one-off failures; success
 is shown by the UI changing (live queries update it) plus a light haptic.
 
 # Git

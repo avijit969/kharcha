@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Linking, RefreshControl, ScrollView, Share, Text, View } from "react-native";
+import { Linking, RefreshControl, ScrollView, Share, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useConvex } from "convex/react";
 import { type Href, useLocalSearchParams, useRouter } from "expo-router";
@@ -21,6 +21,7 @@ import type { Debt } from "@/lib/types";
 import { useCachedQuery } from "@/lib/use-cached-query";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { showAlert } from "@/lib/alert";
 
 /** The hisab as plain text, for Share and WhatsApp. */
 function summaryText(name: string, total: number, debts: Debt[]): string {
@@ -35,7 +36,7 @@ async function shareText(message: string) {
   try {
     await Share.share({ message });
   } catch {
-    Alert.alert("Couldn't share", "Please try again.");
+    showAlert("Couldn't share", "Please try again.");
   }
 }
 

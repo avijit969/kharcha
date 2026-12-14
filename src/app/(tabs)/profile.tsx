@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ActivityIndicator, Alert, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useMutation } from "convex/react";
 import Constants from "expo-constants";
@@ -24,6 +24,7 @@ import { useThemeColors } from "@/lib/theme";
 import { useCachedQuery } from "@/lib/use-cached-query";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { showAlert } from "@/lib/alert";
 
 const AVATAR = 88;
 
@@ -75,7 +76,7 @@ export default function ProfileScreen() {
       await setAvatar({ storageId });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (caught) {
-      Alert.alert("Photo not updated", friendlyError(caught, "Couldn't upload your photo. Please try again."));
+      showAlert("Photo not updated", friendlyError(caught, "Couldn't upload your photo. Please try again."));
     } finally {
       setUploading(false);
     }
@@ -95,7 +96,7 @@ export default function ProfileScreen() {
       }
       await signOut();
     } catch (caught) {
-      Alert.alert("Couldn't sign out", friendlyError(caught, "Please try again."));
+      showAlert("Couldn't sign out", friendlyError(caught, "Please try again."));
     } finally {
       // The root guard swaps this screen out on success, so this may be a
       // no-op on an unmounted component.
@@ -104,7 +105,7 @@ export default function ProfileScreen() {
   };
 
   const confirmSignOut = () =>
-    Alert.alert("Sign out?", "You'll need your email and password to sign back in.", [
+    showAlert("Sign out?", "You'll need your email and password to sign back in.", [
       { text: "Cancel", style: "cancel" },
       { text: "Sign out", style: "destructive", onPress: () => void doSignOut() },
     ]);

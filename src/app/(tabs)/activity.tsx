@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { useMutation } from "convex/react";
@@ -17,6 +17,7 @@ import { useCachedQuery } from "@/lib/use-cached-query";
 import { usePages } from "@/lib/use-pages";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { showAlert } from "@/lib/alert";
 
 type Notification = {
   _id: Id<"notifications">;
@@ -121,14 +122,14 @@ export default function ActivityScreen() {
     try {
       await markAllRead({});
     } catch (error) {
-      Alert.alert("Couldn't mark as read", friendlyError(error));
+      showAlert("Couldn't mark as read", friendlyError(error));
     } finally {
       setMarking(false);
     }
   };
 
   const confirmClear = () => {
-    Alert.alert("Clear all notifications?", "This removes everything from Activity. It can't be undone.", [
+    showAlert("Clear all notifications?", "This removes everything from Activity. It can't be undone.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Clear all",
@@ -138,7 +139,7 @@ export default function ActivityScreen() {
             await clearAll({});
             void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
           } catch (error) {
-            Alert.alert("Couldn't clear notifications", friendlyError(error));
+            showAlert("Couldn't clear notifications", friendlyError(error));
           }
         },
       },

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Alert, FlatList, Platform, Pressable, Text, View } from "react-native";
+import { FlatList, Platform, Pressable, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -24,6 +24,7 @@ import { dayTime, firstName, money } from "@/lib/format";
 import { useThemeColors } from "@/lib/theme";
 import type { Member } from "@/lib/types";
 import { useCachedQuery } from "@/lib/use-cached-query";
+import { showAlert } from "@/lib/alert";
 
 /**
  * Every repayment recorded in a khata, newest first.
@@ -60,7 +61,7 @@ export default function SettlementsScreen() {
       meId,
       false
     )} ${money(row.amount)}`;
-    Alert.alert("Delete this payment?", `${sentence}. Balances will go back to how they were before it.`, [
+    showAlert("Delete this payment?", `${sentence}. Balances will go back to how they were before it.`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -71,7 +72,7 @@ export default function SettlementsScreen() {
             await remove({ settlementId: row._id });
             void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           } catch (caught) {
-            Alert.alert("Couldn't delete the payment", friendlyError(caught));
+            showAlert("Couldn't delete the payment", friendlyError(caught));
           } finally {
             setRemoving(null);
           }
