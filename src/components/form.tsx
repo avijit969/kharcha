@@ -4,7 +4,7 @@ import { ActivityIndicator, Text, TextInput, View, type TextInputInstance, type 
 import { Icon, type IconName } from "@/components/icons";
 import { BottomSheetTextInput } from "@/components/sheet";
 import { Tappable } from "@/components/ui";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors, type ThemeColors } from "@/lib/theme";
 
 /**
  * Buttons, fields and the error banner, shared by every form.
@@ -14,14 +14,32 @@ import { useThemeColors } from "@/lib/theme";
  * Heights and radii are Magic Agent's: 48px controls, 16px corners.
  */
 
-type ButtonTone = "primary" | "secondary" | "destructive" | "ghost";
+type ButtonTone = "primary" | "contrast" | "secondary" | "destructive" | "ghost";
 
 const BUTTON_GROUND: Record<ButtonTone, string> = {
   primary: "bg-primary",
+  contrast: "bg-foreground",
   secondary: "border border-border bg-card",
   destructive: "bg-destructive/10",
   ghost: "",
 };
+
+const BUTTON_TEXT: Record<ButtonTone, keyof ThemeColors> = {
+  primary: "primaryForeground",
+  contrast: "background",
+  secondary: "foreground",
+  destructive: "destructive",
+  ghost: "primary",
+};
+
+const BUTTON_EDGE: Record<ButtonTone, string> = {
+  primary: "bg-primary/55",
+  contrast: "bg-foreground/45",
+  secondary: "bg-border",
+  destructive: "bg-destructive/25",
+  ghost: "bg-border",
+};
+const BUTTON_DEPTH = 4;
 
 export function Button({
   label,
@@ -31,6 +49,7 @@ export function Button({
   busy = false,
   tone = "primary",
   icon,
+  raised = false,
   className = "",
 }: {
   label: string;
@@ -41,28 +60,24 @@ export function Button({
   busy?: boolean;
   tone?: ButtonTone;
   icon?: IconName;
+  raised?: boolean;
   className?: string;
 }) {
   const colors = useThemeColors();
   const enabled = !disabled && !busy;
-  const text =
-    tone === "primary"
-      ? colors.primaryForeground
-      : tone === "destructive"
-        ? colors.destructive
-        : tone === "ghost"
-          ? colors.primary
-          : colors.foreground;
+  const text = colors[BUTTON_TEXT[tone]];
 
-  return (
+  const button = (
     <Tappable
       onPress={onPress}
       disabled={!enabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: !enabled, busy }}
-      className={`h-12 flex-row items-center justify-center gap-2 rounded-2xl px-4 ${
+      aria-disabled={!enabled}
+      pressDepth={raised ? BUTTON_DEPTH : 0}
+      className={`h-12 flex-row items-center justify-center gap-2 px-4 ${raised ? "rounded-full" : "rounded-2xl"} ${
         enabled || busy ? BUTTON_GROUND[tone] : "bg-muted"
-      } ${className}`}
+      } ${raised ? `web:touch-manipulation ${busy || enabled ? "border-t border-background/15" : ""}` : ""} ${className}`}
     >
       {busy ? (
         <ActivityIndicator color={text} />
@@ -76,6 +91,18 @@ export function Button({
         {busy ? (busyLabel ?? label) : label}
       </Text>
     </Tappable>
+  );
+
+  if (!raised) return button;
+
+  return (
+    <View style={{ paddingBottom: BUTTON_DEPTH }}>
+      <View
+        pointerEvents="none"
+        className={`absolute inset-x-0 bottom-0 h-12 rounded-full ${enabled || busy ? BUTTON_EDGE[tone] : "bg-border"}`}
+      />
+      {button}
+    </View>
   );
 }
 

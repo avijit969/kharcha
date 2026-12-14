@@ -1,18 +1,16 @@
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { Image, type ImageSource } from "expo-image";
-import { useRouter } from "expo-router";
+import { useCanGoBack, useRouter } from "expo-router";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { IconButton } from "@/components/form";
-import { Screen, Subtle, Tappable } from "@/components/ui";
+import { Button } from "@/components/form";
+import { AuthHeader } from "@/components/profile/auth-header";
+import { Card, Screen, Subtle } from "@/components/ui";
 
 /**
- * The frame the login and sign-up screens share, after Magic Agent's login:
- * centred, an illustration over a title and subtitle, the form, and a text
- * link to the other screen underneath. The keyboard pushes it up rather than
- * covering the fields.
+ * The account forms share the welcome screen's brand and artwork treatment.
  */
 export function AuthShell({
   image,
@@ -28,52 +26,62 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const canGoBack = useCanGoBack();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const reduced = useReducedMotion();
+  const artSize = Math.min(138, Math.max(84, height * 0.17));
   const enter = (index: number) =>
     reduced ? FadeIn.duration(200) : FadeInDown.delay(index * 80).duration(420);
 
   return (
-    <Screen>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <Screen className="light:bg-sunken">
+      <AuthHeader
+        back={{
+          label: canGoBack ? "Back" : "Back to welcome",
+          onPress: () => (canGoBack ? router.back() : router.replace("/welcome")),
+        }}
+      />
+      <KeyboardAvoidingView style={{ flex: 1, minHeight: 0 }} behavior="padding">
         <ScrollView
           className="min-h-0 flex-1"
-          contentContainerClassName="grow justify-center gap-6 px-6"
-          contentContainerStyle={{ paddingTop: insets.top + 56, paddingBottom: Math.max(insets.bottom, 16) + 24 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingBottom: Math.max(insets.bottom + 12, 24),
+            paddingLeft: Math.max(insets.left, 20),
+            paddingRight: Math.max(insets.right, 20),
+          }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Animated.View entering={enter(0)} className="items-center gap-3">
-            <Image
-              source={image}
-              style={{ width: 168, height: 168 }}
-              contentFit="contain"
-              transition={300}
-              accessibilityIgnoresInvertColors
-            />
-            <Text className="text-center text-2xl font-semibold tracking-tight text-foreground">{title}</Text>
-            <Subtle className="text-center">{subtitle}</Subtle>
-          </Animated.View>
+          <View className="mx-auto w-full max-w-[400px] grow">
+            <View className="grow shrink-0 justify-center gap-5 py-4">
+              <Animated.View entering={enter(0)} className="items-center gap-1.5 px-2">
+                <Image
+                  source={image}
+                  style={{ width: artSize, height: artSize }}
+                  contentFit="contain"
+                  accessible={false}
+                  accessibilityIgnoresInvertColors
+                />
+                <Text accessibilityRole="header" className="text-center text-[28px] font-semibold tracking-tight text-foreground">
+                  {title}
+                </Text>
+                <Subtle className="max-w-[300px] text-center light:text-foreground/75">{subtitle}</Subtle>
+              </Animated.View>
 
-          <Animated.View entering={enter(1)} className="gap-3">
-            {children}
-          </Animated.View>
+              <Animated.View entering={enter(1)}>
+                <Card className="gap-3">{children}</Card>
+              </Animated.View>
 
-          <Animated.View entering={enter(2)} className="flex-row items-center justify-center gap-1">
-            <Subtle className="text-[13.5px]">{footer.prompt}</Subtle>
-            <Tappable onPress={footer.onPress} accessibilityRole="link" hitSlop={10}>
-              <Text className="text-[13.5px] font-semibold text-primary">{footer.action}</Text>
-            </Tappable>
-          </Animated.View>
+              <Animated.View entering={enter(2)} className="gap-2">
+                <Subtle className="text-center light:text-foreground/75">{footer.prompt}</Subtle>
+                <Button label={footer.action} tone="secondary" raised onPress={footer.onPress} />
+              </Animated.View>
+            </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
-
-      {/* Back to the welcome screen, when there is one to go back to. */}
-      {router.canGoBack() ? (
-        <View style={{ position: "absolute", top: insets.top + 8, left: 16 }}>
-          <IconButton icon="back" label="Back" onPress={() => router.back()} />
-        </View>
-      ) : null}
     </Screen>
   );
 }

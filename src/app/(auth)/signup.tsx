@@ -68,7 +68,7 @@ export default function SignupScreen() {
 
   return (
     <AuthShell
-      image={require("@/assets/images/kharcha_auth_3d.png")}
+      image={require("@/assets/images/onboarding-split.webp")}
       title="Create your account"
       subtitle="Join Kharcha and keep the hisab with friends."
       footer={{ prompt: "Already have an account?", action: "Sign in", onPress: () => router.replace("/login") }}
@@ -125,6 +125,8 @@ export default function SignupScreen() {
 
       <Button
         label="Create account"
+        tone="contrast"
+        raised
         busyLabel="Creating account…"
         busy={pending}
         disabled={!ready}

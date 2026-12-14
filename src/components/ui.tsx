@@ -192,14 +192,17 @@ export const Tappable = forwardRef<
     className?: string;
     /** Layout for the animated wrapper — what the parent lays out. */
     containerClassName?: string;
+    pressDepth?: number;
     children?: React.ReactNode;
   }
 >(function Tappable(
-  { className = "", containerClassName = "", children, ...props },
+  { className = "", containerClassName = "", pressDepth = 0, children, ...props },
   ref
 ) {
-  const scale = useSharedValue(1);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const press = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({
+    transform: pressDepth ? [{ translateY: press.get() * pressDepth }] : [{ scale: 1 - press.get() * 0.03 }],
+  }));
 
   return (
     <Animated.View style={style} className={containerClassName}>
@@ -207,10 +210,10 @@ export const Tappable = forwardRef<
         ref={ref}
         className={className}
         onPressIn={() => {
-          scale.set(withSpring(0.97, SPRING));
+          press.set(withSpring(1, SPRING));
         }}
         onPressOut={() => {
-          scale.set(withSpring(1, SPRING));
+          press.set(withSpring(0, SPRING));
         }}
         {...props}
       >
@@ -380,7 +383,7 @@ export function Segmented<T extends string>({
               style={{ minWidth: Math.max(0, track - 8) / options.length }}
               className="flex-row items-center justify-center gap-1.5 px-3"
               accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
+              aria-selected={active}
             >
               <Text
                 numberOfLines={1}

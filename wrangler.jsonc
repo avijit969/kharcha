@@ -1,0 +1,20 @@
+// Kharcha on the web: the static Expo export (`expo export -p web` → dist/)
+// served by Cloudflare Workers static assets. See worker/index.js for why a
+// small Worker sits behind the assets.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kharcha",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // /khata → khata.html, /khata/ → khata/index.html, and redirects between them.
+    "html_handling": "auto-trailing-slash",
+    // Paths with no file fall through to the Worker, which maps dynamic routes.
+    "not_found_handling": "none"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

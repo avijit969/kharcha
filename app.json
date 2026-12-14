@@ -72,18 +72,18 @@
     },
     "extra": {
       "router": {
-        "origin": false
+        "origin": false,
+        "asyncRoutes": {
+          "web": true
+        }
       },
       "eas": {
-        "projectId": "9b6ed2d9-70b6-40b4-a2f8-8eee1a7bc705"
+        "projectId": "7a20c966-c79a-4965-872d-fa43ec1ae782"
       }
     },
-    "owner": "abhijit969",
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "updates": {
-      "url": "https://u.expo.dev/9b6ed2d9-70b6-40b4-a2f8-8eee1a7bc705"
-    }
+    "owner": "abhi969"
   }
 }

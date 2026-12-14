@@ -22,13 +22,7 @@ void SplashScreen.preventAutoHideAsync();
 const NATIVE_HEADER = { headerShown: Platform.OS === "ios", title: "" };
 const PUSHED = { ...NATIVE_HEADER, animation: "slide_from_right" } as const;
 
-/**
- * Decides which half of the app exists.
- *
- * Stack.Protected rather than redirects: the moment a sign-in lands (or a
- * session ends) the guarded screens swap in the same render, so no screen
- * ever navigates on its own after signing in or out.
- */
+/** Switches the available screens as the session changes. */
 function Routes() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const colors = useThemeColors();
@@ -55,7 +49,7 @@ function Routes() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
-      <Stack.Protected guard={isAuthenticated}>
+      <Stack.Protected guard={isAuthenticated} redirectTo="(auth)/welcome">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="khata/[id]/index" options={PUSHED} />
         <Stack.Screen name="khata/[id]/kharchas" options={PUSHED} />
@@ -79,7 +73,7 @@ export default function RootLayout() {
   // The status bar is the one piece of chrome Uniwind cannot class.
   const { theme } = useUniwind();
 
-  // Light is applied at import time (lib/appearance); this replaces it with a saved choice.
+  // Restore the saved preference after applying the default at import time.
   useEffect(() => {
     void applyStoredAppearance();
   }, []);

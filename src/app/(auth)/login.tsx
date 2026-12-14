@@ -39,9 +39,9 @@ export default function LoginScreen() {
 
   return (
     <AuthShell
-      image={require("@/assets/images/auth_illustration.png")}
+      image={require("@/assets/images/onboarding-settle.webp")}
       title="Welcome back"
-      subtitle="Sign in to manage your expenses effortlessly."
+      subtitle="Sign in to pick up where you left off."
       footer={{ prompt: "Don't have an account?", action: "Sign up", onPress: () => router.replace("/signup") }}
     >
       <ErrorBanner message={error} />
@@ -77,6 +77,8 @@ export default function LoginScreen() {
 
       <Button
         label="Sign in"
+        tone="contrast"
+        raised
         busyLabel="Signing in…"
         busy={pending}
         disabled={!ready}

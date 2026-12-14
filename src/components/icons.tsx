@@ -56,6 +56,8 @@ export type IconName =
   | "link"
   | "arrow-right"
   | "arrow-down"
+  | "play"
+  | "pause"
   | "leave"
   | "at"
   | "key"
@@ -148,6 +150,8 @@ const PIKA: Partial<Record<IconName, Glyph>> = {
 /** Strokes for the glyphs Pikaicons does not have. */
 const DRAWN: Partial<Record<IconName, string[]>> = {
   check: ["M5 12.5l4.5 4.5L19 7.5"],
+  play: ["M8 5l11 7-11 7z"],
+  pause: ["M9 5v14", "M15 5v14"],
   // Two arrows passing each other: money going one way and coming back.
   settle: ["M4 8h13.5", "M14 4.5L17.5 8 14 11.5", "M20 16H6.5", "M10 12.5L6.5 16l3.5 3.5"],
   // Two heads and shoulders, the front one larger.
