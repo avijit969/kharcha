@@ -119,4 +119,9 @@ export default defineSchema({
   })
     .index("by_user", ["userId"])
     .index("by_token", ["token"]),
-});
+},
+  // TEMPORARY: off while convex/legacy.ts converts the Supabase rows imported
+  // into this deployment (they don't match these tables yet). Remove once
+  // `npx convex run legacy:status` reports all zeros.
+  { schemaValidation: false },
+);

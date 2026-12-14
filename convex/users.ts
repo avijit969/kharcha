@@ -9,6 +9,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { getMembership, requireMember, requireUserId } from "./lib/auth";
+import { claimLegacyProfile } from "./lib/legacy";
 import { toUserSummary, displayName } from "./lib/users";
 import { vUserSummary } from "./lib/validators";
 
@@ -44,6 +45,7 @@ export const onSignIn = internalMutation({
       const email = await signInEmail(ctx, userId);
       if (email !== null) {
         await ctx.db.patch("users", userId, { email });
+        await claimLegacyProfile(ctx, userId, email);
       }
     }
     return null;
@@ -130,6 +132,9 @@ export const updateProfile = mutation({
       if (email !== null) patch.email = email;
     }
     await ctx.db.patch("users", userId, patch);
+    if (patch.email !== undefined) {
+      await claimLegacyProfile(ctx, userId, patch.email);
+    }
     return null;
   },
 });
