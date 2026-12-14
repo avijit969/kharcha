@@ -27,19 +27,18 @@ const AllMembers = () => {
 
         const { data, error } = await supabase
             .from('invites')
-            .select('status, users:invited_to_id(id, full_name, avatar,expo_push_token)')
+            .select('status, users:invited_to_id(id, full_name, avatar)')
             .eq('khata_id', khata_id)
             .neq('status', 'accepted')
         if (error) {
             ToastAndroid.show(error.message, ToastAndroid.SHORT);
         } else {
-            setInvitedMembers(data.map((invite: any) => ({
-                id: invite.users.id,
-                full_name: invite.users.full_name,
-                avatar: invite.users.avatar,
-                role: invite.status,
-                expo_push_token: invite.users.expo_push_token
-            })))
+            setInvitedMembers(data.flatMap(({ status, users }) => users ? [{
+                id: users.id,
+                full_name: users.full_name ?? '',
+                avatar: users.avatar ?? undefined,
+                role: status ?? undefined,
+            }] : []))
         }
     }
 
