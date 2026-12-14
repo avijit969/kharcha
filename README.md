@@ -30,6 +30,12 @@
 - 📥 Notify a **specific member** when an expense is added for them
 - ✉️ Send **invitation notifications** to join a Khata
 
+### 📊 Insights & Settlements
+
+- 📈 Spending trends, category breakdowns and top spenders, for 7, 30 or 90 days
+- 🤝 Who owes whom in each Khata, with suggested settle-ups
+- 💵 Record repayments by cash, UPI or bank transfer
+
 ---
 
 ## 🧠 Why Kharcha?
@@ -41,16 +47,24 @@
 
 ---
 
-## 📱 Coming Soon
+## 🛠️ Tech Stack
 
-- Dashboard & analytics 📊
-- Settlement & payment tracking 💵
+- **App:** Expo SDK 58, Expo Router (`src/app`), React 19 with the React Compiler
+- **Backend:** [Convex](https://convex.dev) (`convex/`), with Convex Auth (email + password)
+- **UI:** Uniwind (Tailwind v4), `@gorhom/bottom-sheet`, Reanimated, native tabs on iOS
+- **Data:** TanStack Query cache over Convex queries
 
 ---
 
 ## 🚀 Get Started
 
-Start using Kharcha today and take the headache out of splitting expenses!
+```bash
+bun install
+bunx convex dev      # creates or links a Convex deployment and writes .env.local
+bun run start        # in another terminal
+```
+
+Checks: `bun run typecheck`, `bun run lint`, `bun test tests`.
 
 ---
 

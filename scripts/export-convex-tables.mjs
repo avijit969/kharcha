@@ -2,7 +2,6 @@ import { SQL } from "bun";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import schema from "../convex/schema.ts";
 
 const connectionString = process.env.SUPABASE_DB_URL;
 if (!connectionString) {
@@ -26,7 +25,21 @@ if (!['require', 'verify-ca', 'verify-full'].includes(connectionUrl.searchParams
 }
 
 const sql = new SQL({ url: connectionUrl.toString(), max: 1, prepare: false });
-const tables = Object.keys(schema.tables);
+// The Supabase tables, by their Postgres names. The Convex schema renamed
+// them (khata → khatas, kharcha → kharchas, …), so they are listed here
+// rather than read from convex/schema.ts. Each row keeps its uuid, which an
+// import maps onto the new documents' `legacyId`.
+const tables = [
+  'users',
+  'khata',
+  'members',
+  'kharcha',
+  'splits',
+  'settlements',
+  'invites',
+  'notifications',
+  'logged_in_devices',
+];
 let stage = 'opening the read-only snapshot';
 
 try {

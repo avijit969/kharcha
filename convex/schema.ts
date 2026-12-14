@@ -1,105 +1,122 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
-const nullableString = v.union(v.string(), v.null());
-const nullableNumber = v.union(v.number(), v.null());
-const row = { id: v.string(), created_at: v.string() };
+export const vRole = v.union(v.literal("admin"), v.literal("member"));
+export const vInviteStatus = v.union(
+  v.literal("pending"),
+  v.literal("accepted"),
+  v.literal("declined"),
+);
+export const vNotificationType = v.union(
+  v.literal("invite"),
+  v.literal("kharcha"),
+  v.literal("settlement"),
+  v.literal("member"),
+);
 
 export default defineSchema({
+  // App profile only. Auth identities (the sign-in email/password) live in the
+  // Convex Auth components mounted in convex.config.ts.
   users: defineTable({
-    ...row,
-    avatar: nullableString,
-    email: nullableString,
-    full_name: nullableString,
-    username: nullableString,
-  }).index("by_legacy_id", ["id"]),
+    name: v.optional(v.string()),
+    // Copy of the sign-up email, for display and search.
+    email: v.optional(v.string()),
+    // Optional public handle, lowercase [a-z0-9_.]{3,20}.
+    username: v.optional(v.string()),
+    avatarId: v.optional(v.id("_storage")),
+    legacyId: v.optional(v.string()),
+  })
+    .index("by_email", ["email"])
+    .index("by_username", ["username"])
+    .index("by_legacyId", ["legacyId"])
+    .searchIndex("search_name", { searchField: "name" })
+    .searchIndex("search_username", { searchField: "username" }),
 
-  khata: defineTable({
-    ...row,
-    cover_image: nullableString,
-    created_by: nullableString,
-    description: nullableString,
-    name: nullableString,
-    updated_at: nullableString,
-  }).index("by_legacy_id", ["id"]),
+  khatas: defineTable({
+    name: v.string(),
+    description: v.optional(v.string()),
+    coverImageId: v.optional(v.id("_storage")),
+    createdBy: v.id("users"),
+    // Denormalized sum of kharcha amounts / count, kept in sync on every
+    // kharcha write.
+    totalSpent: v.number(),
+    kharchaCount: v.number(),
+    updatedAt: v.number(),
+    legacyId: v.optional(v.string()),
+  }).index("by_legacyId", ["legacyId"]),
 
   members: defineTable({
-    ...row,
-    khata_id: nullableString,
-    role: nullableString,
-    user_id: nullableString,
+    khataId: v.id("khatas"),
+    userId: v.id("users"),
+    role: vRole,
   })
-    .index("by_legacy_id", ["id"])
-    .index("by_khata_and_user", ["khata_id", "user_id"])
-    .index("by_user", ["user_id"]),
+    .index("by_khata_and_user", ["khataId", "userId"])
+    .index("by_user", ["userId"]),
 
-  kharcha: defineTable({
-    ...row,
-    amount: nullableNumber,
-    created_at: nullableString,
-    created_by: nullableString,
-    khata_id: nullableString,
-    name: nullableString,
-    payment_mode: nullableString,
-    type: nullableString,
-    updated_at: nullableString,
+  kharchas: defineTable({
+    khataId: v.id("khatas"),
+    name: v.string(),
+    amount: v.number(),
+    // food|transport|shopping|healthcare|utilities|entertainment|travel|fuel|others
+    category: v.string(),
+    // cash|online|card
+    paymentMode: v.string(),
+    paidBy: v.id("users"),
+    spentAt: v.number(),
+    updatedAt: v.optional(v.number()),
+    legacyId: v.optional(v.string()),
   })
-    .index("by_legacy_id", ["id"])
-    .index("by_khata_and_date", ["khata_id", "created_at"]),
+    .index("by_khata_and_spentAt", ["khataId", "spentAt"])
+    .index("by_legacyId", ["legacyId"]),
 
   splits: defineTable({
-    ...row,
+    kharchaId: v.id("kharchas"),
+    khataId: v.id("khatas"),
+    userId: v.id("users"),
     amount: v.number(),
-    kharcha_id: v.string(),
-    khata_id: nullableString,
-    user_id: v.string(),
   })
-    .index("by_legacy_id", ["id"])
-    .index("by_kharcha", ["kharcha_id"]),
+    .index("by_kharcha", ["kharchaId"])
+    .index("by_khata", ["khataId"])
+    .index("by_khata_and_user", ["khataId", "userId"]),
 
   settlements: defineTable({
-    ...row,
+    khataId: v.id("khatas"),
+    payerId: v.id("users"),
+    payeeId: v.id("users"),
     amount: v.number(),
-    description: nullableString,
-    khata_id: v.string(),
-    payee_id: v.string(),
-    payer_id: v.string(),
-    payment_mode: nullableString,
-    transaction_date: v.string(),
-  })
-    .index("by_legacy_id", ["id"])
-    .index("by_khata_and_date", ["khata_id", "transaction_date"]),
+    // cash|upi|bank_transfer
+    paymentMode: v.string(),
+    note: v.optional(v.string()),
+    settledAt: v.number(),
+  }).index("by_khata_and_settledAt", ["khataId", "settledAt"]),
 
   invites: defineTable({
-    ...row,
-    invited_by_id: nullableString,
-    invited_to_id: nullableString,
-    khata_id: nullableString,
-    status: nullableString,
+    khataId: v.id("khatas"),
+    invitedBy: v.id("users"),
+    invitedUserId: v.id("users"),
+    status: vInviteStatus,
   })
-    .index("by_legacy_id", ["id"])
-    .index("by_invitee", ["invited_to_id"])
-    .index("by_khata_and_invitee", ["khata_id", "invited_to_id"]),
+    .index("by_invitee_and_status", ["invitedUserId", "status"])
+    .index("by_khata_and_status", ["khataId", "status"])
+    .index("by_khata_and_invitee", ["khataId", "invitedUserId"]),
 
   notifications: defineTable({
-    ...row,
-    body: nullableString,
-    data: v.any(),
-    is_viewed: v.union(v.boolean(), v.null()),
-    title: nullableString,
-    type: nullableString,
-    user_id: nullableString,
+    userId: v.id("users"),
+    title: v.string(),
+    body: v.string(),
+    type: vNotificationType,
+    // An app route such as "/invite/<id>" or "/khata/<id>".
+    url: v.optional(v.string()),
+    viewed: v.boolean(),
   })
-    .index("by_legacy_id", ["id"])
-    .index("by_user_and_date", ["user_id", "created_at"]),
+    .index("by_user", ["userId"])
+    .index("by_user_and_viewed", ["userId", "viewed"]),
 
-  logged_in_devices: defineTable({
-    id: v.string(),
-    device_name: nullableString,
-    expo_push_token: nullableString,
-    logged_in_at: v.string(),
-    user_id: nullableString,
+  pushTokens: defineTable({
+    userId: v.id("users"),
+    token: v.string(),
+    deviceName: v.optional(v.string()),
   })
-    .index("by_legacy_id", ["id"])
-    .index("by_user_and_device", ["user_id", "device_name"]),
+    .index("by_user", ["userId"])
+    .index("by_token", ["token"]),
 });

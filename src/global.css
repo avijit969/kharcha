@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+/* ---------------------------------------------------------------------------
+   The Kharcha palette.
+
+   The brand orange (#fe8e00), its warm tint (#f8c471), the rose for money
+   owed and the green for money owed to you all come from the original app's
+   constants/theme.ts. The structure — one token per role, light and dark kept
+   symmetrical — follows Magic Agent's design system, which Uniwind requires:
+   every theme must declare every variable, so anything added to one mode goes
+   in the other.
+
+   The hex values are mirrored in src/lib/theme.ts for SVG charts and
+   gradients, which take colours as props rather than classNames. Change one,
+   change the other.
+   --------------------------------------------------------------------------- */
+
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #eff3fb;
+      --color-foreground: #1d1d1d;
+      --color-card: #ffffff;
+      --color-card-foreground: #1d1d1d;
+      --color-primary: #fe8e00;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #fdf1df;
+      --color-secondary-foreground: #7a4a06;
+      --color-muted: #eef1f7;
+      --color-muted-foreground: #7c7c7c;
+      --color-accent: #fff4e5;
+      --color-accent-foreground: #b9770e;
+      --color-destructive: #ef4444;
+      --color-success: #16a34a;
+      --color-warning: #d97706;
+      --color-border: #e3e6ee;
+      --color-input: #e3e6ee;
+      --color-ring: #fe8e00;
+
+      /* The tab bar sits over content and a sheet sits over that, so each
+         needs its own ground. */
+      --color-elevated: #ffffff;
+      --color-sunken: #f7f9fd;
+    }
+
+    @variant dark {
+      --color-background: #0c0c0c;
+      --color-foreground: #fbfbfb;
+      --color-card: #1c1c1c;
+      --color-card-foreground: #fbfbfb;
+      --color-primary: #ff9a1a;
+      --color-primary-foreground: #140c00;
+      --color-secondary: #2b2116;
+      --color-secondary-foreground: #f8c471;
+      --color-muted: #2a2a2a;
+      --color-muted-foreground: #aaaaaa;
+      --color-accent: #2b2116;
+      --color-accent-foreground: #f8c471;
+      --color-destructive: #f87171;
+      --color-success: #2ecc71;
+      --color-warning: #f59e0b;
+      --color-border: #2e2e2e;
+      --color-input: #363636;
+      --color-ring: #ff9a1a;
+
+      --color-elevated: #1c1c1c;
+      --color-sunken: #141414;
+    }
+  }
+}
