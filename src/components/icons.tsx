@@ -82,8 +82,8 @@ type Glyph = { stroke: PikaIconData; solid?: PikaIconData };
 
 const PIKA: Partial<Record<IconName, Glyph>> = {
   home: { stroke: Pika.HomeIcon, solid: Pika.HomeSolidIcon },
-  insights: { stroke: Pika.Piechart01Icon },
-  bell: { stroke: Pika.NotificationBellOnIcon },
+  insights: { stroke: Pika.Piechart01Icon, solid: Pika.Piechart01SolidIcon },
+  bell: { stroke: Pika.NotificationBellOnIcon, solid: Pika.NotificationBellOnSolidIcon },
   profile: { stroke: Pika.UserCircleIcon, solid: Pika.UserCircleSolidIcon },
   back: { stroke: Pika.ChevronLeftIcon },
   chevron: { stroke: Pika.ChevronRightIcon },
@@ -117,7 +117,7 @@ const PIKA: Partial<Record<IconName, Glyph>> = {
   info: { stroke: Pika.InformationCircleIcon, solid: Pika.InformationCircleSolidIcon },
   refresh: { stroke: Pika.RefreshIcon, solid: Pika.RefreshSolidIcon },
   chart: { stroke: Pika.GraphBarLineIcon },
-  pie: { stroke: Pika.Piechart01Icon },
+  pie: { stroke: Pika.Piechart01Icon, solid: Pika.Piechart01SolidIcon },
   trend: { stroke: Pika.GraphTrendLineUpwardIcon },
   tag: { stroke: Pika.TagIcon, solid: Pika.TagSolidIcon },
   link: { stroke: Pika.LinkSlantIcon },
