@@ -72,10 +72,23 @@ function Routes() {
 export default function RootLayout() {
   // The status bar is the one piece of chrome Uniwind cannot class.
   const { theme } = useUniwind();
+  const { background } = useThemeColors();
 
   // Restore the saved preference after applying the default at import time.
   useEffect(() => {
     void applyStoredAppearance();
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
+  }, [background]);
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || __DEV__ || !("serviceWorker" in navigator)) return;
+    void navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {
+      // The website can still run when the browser blocks service worker registration.
+    });
   }, []);
 
   return (
